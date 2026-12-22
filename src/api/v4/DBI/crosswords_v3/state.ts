@@ -2,6 +2,7 @@ import { FindOneResult } from "monk";
 import WordleDBI from "../DBI";
 import { ObjectId } from 'mongodb';
 import { GridCoordinates } from "./model";
+import { CrosswordStore, V3_STORE } from "./store";
 
 export class ClueState {
     constructor(public description: string, public coordinates: GridCoordinates, public length: number, public letters: string[]) { }
@@ -87,9 +88,9 @@ export class PlayerCrosswordV3State {
     }
 }
 
-export async function getCrosswordV3State(playerId: number, mode: string, dbi: WordleDBI): Promise<PlayerCrosswordV3State | null> {
+export async function getCrosswordV3State(playerId: number, mode: string, dbi: WordleDBI, store: CrosswordStore = V3_STORE): Promise<PlayerCrosswordV3State | null> {
     try {
-        const state = await dbi.playerCrosswordV3State().findOne({ player_id: playerId, mode: mode });
+        const state = await dbi.playerCrosswordV3State(store).findOne({ player_id: playerId, mode: mode });
         if (!state) {
             return null;
         }
@@ -101,9 +102,9 @@ export async function getCrosswordV3State(playerId: number, mode: string, dbi: W
     }
 }
 
-export async function setCrosswordV3State(state: PlayerCrosswordV3State, dbi: WordleDBI): Promise<FindOneResult<PlayerCrosswordV3State>> {
+export async function setCrosswordV3State(state: PlayerCrosswordV3State, dbi: WordleDBI, store: CrosswordStore = V3_STORE): Promise<FindOneResult<PlayerCrosswordV3State>> {
     try {
-        return dbi.playerCrosswordV3State().findOneAndUpdate({ player_id: state.player_id, mode: state.mode }, { $set: state }, { upsert: true });
+        return dbi.playerCrosswordV3State(store).findOneAndUpdate({ player_id: state.player_id, mode: state.mode }, { $set: state }, { upsert: true });
     }
     catch (error) {
         console.log(error);
@@ -115,8 +116,8 @@ export async function setCrosswordV3State(state: PlayerCrosswordV3State, dbi: Wo
 // already stored. Saves arrive over independent HTTP requests and can overtake each other,
 // so without this guard an older grid could land last and wipe out newer letters.
 // Returns false when the write was stale and therefore skipped.
-export async function saveCrosswordV3Grid(player_id: number, mode: string, player_grid: string[][], revision: number, dbi: WordleDBI): Promise<boolean> {
-    const updated = await dbi.playerCrosswordV3State().findOneAndUpdate(
+export async function saveCrosswordV3Grid(player_id: number, mode: string, player_grid: string[][], revision: number, dbi: WordleDBI, store: CrosswordStore = V3_STORE): Promise<boolean> {
+    const updated = await dbi.playerCrosswordV3State(store).findOneAndUpdate(
         {
             player_id: player_id,
             mode: mode,

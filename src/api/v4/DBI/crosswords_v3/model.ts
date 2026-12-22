@@ -2,6 +2,7 @@ import { FindOneResult } from "monk";
 import WordleDBI from "../DBI";
 import { ObjectId } from 'mongodb';
 import { log } from "console";
+import { CrosswordStore, V3_STORE } from "./store";
 
 
 export class CrosswordWord {
@@ -45,28 +46,28 @@ export class PlayerCrosswordState {
     constructor(public player_id: number, public crossword_id: number, public grid: string[][], public words: string[], public id?: ObjectId) { }
 }
 
-export async function getCrossword(crossword_id: number, dbi: WordleDBI, mode: string): Promise<FindOneResult<PossibleCrosswordV3>> {
-    return dbi.possibleCrosswordsV3(mode).findOne({ crossword_id: crossword_id });
+export async function getCrossword(crossword_id: number, dbi: WordleDBI, mode: string, store: CrosswordStore = V3_STORE): Promise<FindOneResult<PossibleCrosswordV3>> {
+    return dbi.possibleCrosswordsV3(mode, store).findOne({ crossword_id: crossword_id });
 }
 
-export async function getOrCreateSerialCrossword(dbi: WordleDBI, timestamp: number, new_validity: number, mode: string): Promise<PossibleCrosswordV3> {
-    var crossword = await dbi.crosswordV3().findOne({validity:{$gt: timestamp}, mode: mode});
+export async function getOrCreateSerialCrossword(dbi: WordleDBI, timestamp: number, new_validity: number, mode: string, store: CrosswordStore = V3_STORE): Promise<PossibleCrosswordV3> {
+    var crossword = await dbi.crosswordV3(store).findOne({validity:{$gt: timestamp}, mode: mode});
     if (!crossword) {
-        var new_crossword_id:number = await dbi.getNextSequenceValue("global_crossword_" + mode)
-        var total = await dbi.possibleCrosswordsV3(mode).count();
+        var new_crossword_id:number = await dbi.getNextSequenceValue(store.counterPrefix + mode)
+        var total = await dbi.possibleCrosswordsV3(mode, store).count();
         var serial_index = new_crossword_id % total;
-        var new_crossword = (await dbi.possibleCrosswordsV3(mode).aggregate([{ $skip: serial_index }, { $limit: 1 }]))[0]
-        crossword = (await dbi.crosswordV3().findOneAndUpdate(
+        var new_crossword = (await dbi.possibleCrosswordsV3(mode, store).aggregate([{ $skip: serial_index }, { $limit: 1 }]))[0]
+        crossword = (await dbi.crosswordV3(store).findOneAndUpdate(
             {validity: new_validity, mode: mode},
             {$setOnInsert: {crossword_id:new_crossword.crossword_id, validity: new_validity, crossword_serial: new_crossword_id, mode: mode}},
             {upsert: true, returnOriginal: false}
         ))
         if (!crossword) {
-            crossword = await dbi.crosswordV3().findOne({validity: new_validity, mode: mode});
+            crossword = await dbi.crosswordV3(store).findOne({validity: new_validity, mode: mode});
         }
     }
     log('Selected crossword:', crossword!.crossword_id);
-    return (await dbi.possibleCrosswordsV3(mode).findOne({crossword_id:crossword!.crossword_id}))!;
+    return (await dbi.possibleCrosswordsV3(mode, store).findOne({crossword_id:crossword!.crossword_id}))!;
 }
 
 export async function getFirstCrossword(dbi: WordleDBI, mode: string): Promise<PossibleCrosswordV3 | null> {
@@ -87,12 +88,12 @@ export class CrosswordLeaderboardEntry {
     constructor(public player_id: number, public count: number) { }
 }
 
-export async function getCrosswordSerial(crossword_id: number, mode: string, dbi: WordleDBI): Promise<number | null> {
-    const global = await dbi.crosswordV3().findOne({ crossword_id: crossword_id, mode: mode });
+export async function getCrosswordSerial(crossword_id: number, mode: string, dbi: WordleDBI, store: CrosswordStore = V3_STORE): Promise<number | null> {
+    const global = await dbi.crosswordV3(store).findOne({ crossword_id: crossword_id, mode: mode });
     return global ? global.crossword_serial : null;
 }
 
-export async function getCurrentCrosswordSerial(timestamp: number, mode: string, dbi: WordleDBI): Promise<number | null> {
-    const global = await dbi.crosswordV3().findOne({ validity: { $gt: timestamp }, mode: mode });
+export async function getCurrentCrosswordSerial(timestamp: number, mode: string, dbi: WordleDBI, store: CrosswordStore = V3_STORE): Promise<number | null> {
+    const global = await dbi.crosswordV3(store).findOne({ validity: { $gt: timestamp }, mode: mode });
     return global ? global.crossword_serial : null;
 }

@@ -9,6 +9,7 @@ import { SpellingBeeController } from './api/v4/spelling_bee/spelling_bee_contro
 import { SpellingBeeDuelController } from './api/v4/spelling_bee/duel/spelling_bee_duel_controller';
 import { CrosswordController } from './api/v4/crossword/crossword_controller';
 import { CrosswordController_v3 } from './api/v4/crossword_v3/crossword_controller';
+import { CrosswordControllerWit } from './api/v4/crossword_wit/crossword_wit_controller';
 import { FriendController } from './api/v4/friend/friend_controller';
 import { ExplainerController } from './api/v4/explainer/explainer_controller';
 import { GeminiSpellingBeeWordExplainer } from './wordExplainers/gemini_spelling_bee_word_explainer';
@@ -39,6 +40,7 @@ container.bind<SpellingBeeController>(SpellingBeeController).toSelf().inSingleto
 container.bind<SpellingBeeDuelController>(SpellingBeeDuelController).toSelf().inSingletonScope();
 container.bind<CrosswordController>(CrosswordController).toSelf().inSingletonScope();
 container.bind<CrosswordController_v3>(CrosswordController_v3).toSelf().inSingletonScope();
+container.bind<CrosswordControllerWit>(CrosswordControllerWit).toSelf().inSingletonScope();
 container.bind<FriendController>(FriendController).toSelf().inSingletonScope();
 container.bind<ExplainerController>(ExplainerController).toSelf().inSingletonScope();
 container.bind<GeminiClient>(GeminiClient).toSelf().inSingletonScope();

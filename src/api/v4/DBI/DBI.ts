@@ -25,6 +25,7 @@ import { PlayerLimits } from './player/PlayerLimits';
 import { PlayerLimitsModel } from './player/PlayerLimitsModel';
 import { PossibleCrosswordV3, GlobalCrossword, CrosswordCompletion, CrosswordLeaderboardEntry } from './crosswords_v3/model';
 import { PlayerCrosswordV3State } from './crosswords_v3/state';
+import { CrosswordStore, V3_STORE, WIT_STORE } from './crosswords_v3/store';
 import { injectable } from 'inversify';
 import { WordExplanation } from '../../../wordExplainers/word_explanation';
 
@@ -44,10 +45,12 @@ export default class WordleDBI {
         this.globalWord().createIndex({ word_id: 1 }, { unique: true });
         this.playerChallengeTries().createIndex({ word_id: 1, id: 1 }, { unique: true });
         this.playerCrosswordState().createIndex({ player_id: 1 }, { unique: true });
-        this.playerCrosswordV3State().createIndex({ player_id: 1, mode: 1 });
-        this.crosswordV3Completions().createIndex({ crossword_id: 1, crossword_serial: 1, finished_at: 1 });
-        this.crosswordV3Completions().createIndex({ player_id: 1 });
-        this.crosswordV3Completions().createIndex({ crossword_serial: 1, player_id: 1 }, { unique: true });
+        for (const store of [V3_STORE, WIT_STORE]) {
+            this.playerCrosswordV3State(store).createIndex({ player_id: 1, mode: 1 });
+            this.crosswordV3Completions(store).createIndex({ crossword_id: 1, crossword_serial: 1, finished_at: 1 });
+            this.crosswordV3Completions(store).createIndex({ player_id: 1 });
+            this.crosswordV3Completions(store).createIndex({ crossword_serial: 1, player_id: 1 }, { unique: true });
+        }
         this.globalBee().createIndex({ validity: 1 }, { unique: true });
         this.globalBee().createIndex({ bee_id: 1 }, { unique: true });
         this.guessedWordsBee().createIndex({ player_id: 1, bee_id: 1 }, { unique: true });
@@ -76,11 +79,11 @@ export default class WordleDBI {
     playerProfile(): ICollection<PlayerProfile> { return this._db.get("player_profile"); }
     globalWord(): ICollection<GlobalWord> { return this._db.get("global_word"); }
     possibleCrosswords(): ICollection<PossibleCrossword> { return this._db.get("possible_crosswords_v2"); }
-    possibleCrosswordsV3(mode: string): ICollection<PossibleCrosswordV3> { return this._db.get("possible_crosswords_v3." + mode); }
-    crosswordV3(): ICollection<GlobalCrossword> { return this._db.get("crossword_v3"); }
+    possibleCrosswordsV3(mode: string, store: CrosswordStore = V3_STORE): ICollection<PossibleCrosswordV3> { return this._db.get(store.possiblePrefix + "." + mode); }
+    crosswordV3(store: CrosswordStore = V3_STORE): ICollection<GlobalCrossword> { return this._db.get(store.globalCollection); }
     playerCrosswordState(): ICollection<PlayerCrosswordState> { return this._db.get("player_crossword_state"); }
-    playerCrosswordV3State(): ICollection<PlayerCrosswordV3State> { return this._db.get("player_crossword_v3_state"); }
-    crosswordV3Completions(): ICollection<CrosswordCompletion> { return this._db.get("crossword_v3_completions"); }
+    playerCrosswordV3State(store: CrosswordStore = V3_STORE): ICollection<PlayerCrosswordV3State> { return this._db.get(store.stateCollection); }
+    crosswordV3Completions(store: CrosswordStore = V3_STORE): ICollection<CrosswordCompletion> { return this._db.get(store.completionsCollection); }
     globalBee(): ICollection<GlobalBee> { return this._db.get("global_bee_v2"); }
     guessedWordsBee(): ICollection<GuessedWordsBee> { return this._db.get("guessed_words_bee_v2"); }
     bees(noOfRequiredLetters: number): ICollection<Bee> { return this._db.get("bees_v2_" + noOfRequiredLetters); }
@@ -207,38 +210,38 @@ export default class WordleDBI {
         return this.toRankingEntries(rawRank);
     }
 
-    async saveCrosswordV3Completion(crosswordId: number, crosswordSerial: number, playerId: number): Promise<void> {
-        await this.crosswordV3Completions().findOneAndUpdate(
+    async saveCrosswordV3Completion(crosswordId: number, crosswordSerial: number, playerId: number, store: CrosswordStore = V3_STORE): Promise<void> {
+        await this.crosswordV3Completions(store).findOneAndUpdate(
             { crossword_serial: crosswordSerial, player_id: playerId },
             { $setOnInsert: { crossword_id: crosswordId, crossword_serial: crosswordSerial, player_id: playerId, finished_at: Math.floor(Date.now() / 1000) } },
             { upsert: true }
         );
     }
 
-    async getCrosswordV3Completions(crosswordSerial: number): Promise<CrosswordCompletion[]> {
-        return this.crosswordV3Completions().find(
+    async getCrosswordV3Completions(crosswordSerial: number, store: CrosswordStore = V3_STORE): Promise<CrosswordCompletion[]> {
+        return this.crosswordV3Completions(store).find(
             { crossword_serial: crosswordSerial },
             { sort: { finished_at: 1 } }
         );
     }
 
-    async getCrosswordV3CompletionsWithFilter(crosswordSerial: number, playerIds: number[]): Promise<CrosswordCompletion[]> {
-        return this.crosswordV3Completions().find(
+    async getCrosswordV3CompletionsWithFilter(crosswordSerial: number, playerIds: number[], store: CrosswordStore = V3_STORE): Promise<CrosswordCompletion[]> {
+        return this.crosswordV3Completions(store).find(
             { crossword_serial: crosswordSerial, player_id: { $in: playerIds } },
             { sort: { finished_at: 1 } }
         );
     }
 
-    async getCrosswordV3GlobalLeaderboard(): Promise<CrosswordLeaderboardEntry[]> {
-        return this.crosswordV3Completions().aggregate([
+    async getCrosswordV3GlobalLeaderboard(store: CrosswordStore = V3_STORE): Promise<CrosswordLeaderboardEntry[]> {
+        return this.crosswordV3Completions(store).aggregate([
             { $group: { _id: "$player_id", count: { $sum: 1 } } },
             { $sort: { count: -1 } },
             { $project: { player_id: "$_id", count: 1, _id: 0 } }
         ]);
     }
 
-    async getCrosswordV3GlobalLeaderboardWithFilter(playerIds: number[]): Promise<CrosswordLeaderboardEntry[]> {
-        return this.crosswordV3Completions().aggregate([
+    async getCrosswordV3GlobalLeaderboardWithFilter(playerIds: number[], store: CrosswordStore = V3_STORE): Promise<CrosswordLeaderboardEntry[]> {
+        return this.crosswordV3Completions(store).aggregate([
             { $match: { player_id: { $in: playerIds } } },
             { $group: { _id: "$player_id", count: { $sum: 1 } } },
             { $sort: { count: -1 } },

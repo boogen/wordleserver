@@ -5,6 +5,8 @@ import { Controller, ValidationService, FieldErrors, ValidateError, TsoaRoute, H
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { CrosswordController_v3 } from './api/v4/crossword_v3/crossword_controller';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { CrosswordControllerWit } from './api/v4/crossword_wit/crossword_wit_controller';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { CrosswordController } from './api/v4/crossword/crossword_controller';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DebugController } from './api/v4/debug/debug_controller';
@@ -608,7 +610,7 @@ export function RegisterRoutes(app: Router) {
 
             async function CrosswordController_v3_completions(request: any, response: any, next: any) {
             const args = {
-                    crossword_serial: {"in":"body-prop","name":"crossword_serial","required":true,"dataType":"double"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -639,7 +641,7 @@ export function RegisterRoutes(app: Router) {
             async function CrosswordController_v3_completionsFriends(request: any, response: any, next: any) {
             const args = {
                     auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
-                    crossword_serial: {"in":"body-prop","name":"crossword_serial","required":true,"dataType":"double"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -710,6 +712,224 @@ export function RegisterRoutes(app: Router) {
                 const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
 
                 const controller: any = await container.get<CrosswordController_v3>(CrosswordController_v3);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.globalLeaderboardFriends.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/init',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.init)),
+
+            async function CrosswordControllerWit_init(request: any, response: any, next: any) {
+            const args = {
+                    auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.init.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/save',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.save)),
+
+            async function CrosswordControllerWit_save(request: any, response: any, next: any) {
+            const args = {
+                    auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
+                    row: {"in":"body-prop","name":"row","required":true,"dataType":"double"},
+                    column: {"in":"body-prop","name":"column","required":true,"dataType":"double"},
+                    letter: {"in":"body-prop","name":"letter","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.save.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/save_state',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.saveState)),
+
+            async function CrosswordControllerWit_saveState(request: any, response: any, next: any) {
+            const args = {
+                    auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
+                    grid: {"in":"body-prop","name":"grid","required":true,"dataType":"string"},
+                    revision: {"in":"body-prop","name":"revision","required":true,"dataType":"double"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.saveState.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/completions',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.completions)),
+
+            async function CrosswordControllerWit_completions(request: any, response: any, next: any) {
+            const args = {
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.completions.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/completions/friends',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.completionsFriends)),
+
+            async function CrosswordControllerWit_completionsFriends(request: any, response: any, next: any) {
+            const args = {
+                    auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
+                    mode: {"default":"adult","in":"body-prop","name":"mode","dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.completionsFriends.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/global_leaderboard',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.globalLeaderboard)),
+
+            async function CrosswordControllerWit_globalLeaderboard(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
+                if (typeof controller['setStatus'] === 'function') {
+                controller.setStatus(undefined);
+                }
+
+
+              const promise = controller.globalLeaderboard.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/api/v4/crossword_wit/global_leaderboard/friends',
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit)),
+            ...(fetchMiddlewares<RequestHandler>(CrosswordControllerWit.prototype.globalLeaderboardFriends)),
+
+            async function CrosswordControllerWit_globalLeaderboardFriends(request: any, response: any, next: any) {
+            const args = {
+                    auth_id: {"in":"body-prop","name":"auth_id","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const container: IocContainer = typeof iocContainer === 'function' ? (iocContainer as IocContainerFactory)(request) : iocContainer;
+
+                const controller: any = await container.get<CrosswordControllerWit>(CrosswordControllerWit);
                 if (typeof controller['setStatus'] === 'function') {
                 controller.setStatus(undefined);
                 }
